@@ -369,13 +369,13 @@
       <div class="head">
         <div>
           <h2>분류별 인기 브랜드</h2>
-          <p class="sub">분류별 상품 키워드 검색 합계. 분류는 brands.csv 에서 고칠 수 있습니다.</p>
+          <p class="sub">막대가 길수록 많이 찾는 분류입니다. 막대를 누르면 순위를 그 분류로 거릅니다.</p>
         </div>
       </div>
       <div class="chart" id="cat-chart"></div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>분류</th><th class="num">브랜드</th><th class="num">상품 키워드 검색</th><th>많이 찾는 품목</th><th>상위 브랜드 (상품 키워드 검색순)</th></tr></thead>
+          <thead><tr><th>분류</th><th class="num">브랜드</th><th>많이 찾는 품목</th><th>상위 브랜드</th></tr></thead>
           <tbody id="cat-table"></tbody>
         </table>
       </div>
@@ -402,7 +402,7 @@
         <dt>인기 모델·라인</dt><dd>'브랜드명+모델명' 키워드에서 브랜드명과 품목명을 빼고 남은 이름입니다. 코듀로이·꽈배기처럼 소재나 디자인 이름도 함께 나옵니다.</dd>
         <dt>브랜드 스토리 · AI 트렌드 노트</dt><dd>AI가 학습한 지식으로 쓴 글입니다. 브랜드 스토리는 역사와 헤리티지를, AI 트렌드 노트는 최근 몇 년의 흐름에 대한 AI의 의견을 담았습니다. 수집한 데이터가 아니므로 연도나 인수 관계 같은 세부 사실은 틀릴 수 있습니다.</dd>
         <dt>경쟁 브랜드</dt><dd>점수 = 품목 구성 유사도 40% + 함께 검색 30% + 같은 분류 30%. 품목 구성 유사도는 품목별 비중이 얼마나 비슷한지(코사인 유사도)입니다.</dd>
-        <dt>연도별 추이</dt><dd>네이버 데이터랩 검색어 트렌드(2016년~)의 월별 비율을 받아, 가장 최근 달이 검색광고 API의 최근 30일 브랜드명 검색수와 같아지도록 배율을 곱한 추정 검색수입니다. 이름이 다른 뜻과 겹치는 브랜드는 '아미파리', '한섬타임'처럼 브랜드를 분명히 가리키는 검색어의 흐름을 따릅니다.</dd>
+        <dt>연도별 추이</dt><dd>네이버 데이터랩 검색어 트렌드(2016년~)를 연도·분기별 평균으로 묶은 막대그래프입니다. 막대 높이는 그 브랜드 안에서의 상대적인 크기이고, 끝나지 않은 기간은 지금까지의 달 평균으로 그립니다. 이름이 다른 뜻과 겹치는 브랜드는 '아미파리', '한섬타임'처럼 브랜드를 분명히 가리키는 검색어의 흐름을 따릅니다.</dd>
         <dt>타겟 고객</dt><dd>네이버 데이터랩에서 성별·연령대로 나눠 받은 최근 12개월 검색 비중입니다. 네이버에 로그인한 이용자 기준이고, 데이터랩이 비율만 주기 때문에 '전체 = 남성 + 여성'이 되도록 맞춰 계산한 추정치입니다. 데이터랩 값이 없는 브랜드는 무신사 성별·연령 랭킹으로 대신합니다.</dd>
         <dt>상품·가격 출처</dt><dd>무신사에 상품이 있으면 무신사, 없으면 29CM(추천순 상품), 둘 다 없으면 '≈ AI 추정' 가격대를 보여줍니다. AI 추정은 AI가 아는 공식 판매가 수준으로 추산한 값이라 실제 가격과 다를 수 있습니다.</dd>
         <dt>10 미만 표기</dt><dd>네이버가 '&lt; 10'으로 주는 키워드는 5로 계산했습니다.</dd>
@@ -798,33 +798,72 @@
     return b > 0 ? (a - b) / b : null;
   }
   const chTd = (c, cls) => h('td', { class: (cls || '') + (c == null ? ' na' : c >= 0 ? ' up' : ' down') }, c == null ? '—' : (c >= 0 ? '+' : '') + pct(c, Math.abs(c) < 0.1 ? 1 : 0));
-  let trendAll = false;
+  // 세로 막대그래프 (숫자 없이 높이만) — bars: [{ label, tick, v, partial, tip: [..] }]
+  function vbars(box, bars, aria) {
+    const W = Math.max(280, box.clientWidth || 600), Ht = 220, m = { t: 12, r: 4, b: 26, l: 4 };
+    const max = Math.max(1e-9, ...bars.map((b) => b.v || 0)), n = bars.length;
+    const step = (W - m.l - m.r) / n, bw = Math.max(2, Math.min(46, step * (n > 20 ? 0.78 : 0.62)));
+    const svg = s('svg', { class: 'lines', width: W, height: Ht, viewBox: `0 0 ${W} ${Ht}`, role: 'img', 'aria-label': aria });
+    const base = Ht - m.b;
+    svg.append(s('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: base, y2: base }));
+    const tip = h('div', { class: 'tip', hidden: true });
+    bars.forEach((b, i) => {
+      const cx = m.l + step * (i + 0.5), bh = b.v > 0 ? Math.max(2, (b.v / max) * (base - m.t)) : 0;
+      const g = s('g', { class: 'row' });
+      const hit = s('rect', { class: 'hit', x: cx - step / 2, y: 0, width: step, height: Ht });
+      const r = s('rect', { x: cx - bw / 2, y: base - bh, width: bw, height: bh });
+      r.style.fill = b.partial ? 'var(--bar2)' : 'var(--bar)';
+      g.append(hit, r);
+      if (b.tick) { const t = s('text', { class: 'axis', x: cx, y: Ht - 8, 'text-anchor': 'middle' }); t.textContent = b.tick; g.append(t); }
+      g.addEventListener('pointermove', (e) => showTip(box, tip, b.tip, e));
+      g.addEventListener('pointerleave', () => { tip.hidden = true; });
+      svg.append(g);
+    });
+    box.replaceChildren(svg, tip);
+  }
+  const pctCh = (c) => (c == null ? '—' : (c >= 0 ? '+' : '') + pct(c, Math.abs(c) < 0.1 ? 1 : 0));
+  // 연도별·분기별 평균 (달 수가 달라도 비교되도록 월평균으로 맞춤)
+  function dlPeriods(e, mode) {
+    const by = dlByYear(e), years = Object.keys(by).map(Number).sort((a, b) => a - b), out = [];
+    years.forEach((y) => {
+      if (mode === 'year') {
+        const n = by[y].filter((v) => v != null).length;
+        out.push({ y, label: `${y}년`, tick: String(y), v: avgOf(by[y]) || 0, partial: n < 12, n, of: 12 });
+      } else {
+        for (let q = 0; q < 4; q++) {
+          const part = by[y].slice(q * 3, q * 3 + 3), n = part.filter((v) => v != null).length;
+          if (n) out.push({ y, q, label: `${y}년 ${q + 1}분기`, tick: q === 0 ? "'" + String(y).slice(2) : '', v: avgOf(part) || 0, partial: n < 3, n, of: 3 });
+        }
+      }
+    });
+    const back = mode === 'year' ? 1 : 4;   // 전년(같은 분기) 대비
+    out.forEach((p, i) => { const prev = out[i - back]; p.ch = prev && prev.v > 0 ? (p.v - prev.v) / prev.v : null; });
+    return out;
+  }
+  let trendMode = 'year';
   function renderBrandTrend(name) {
     const box = $('d-trend'), e = DLB[name];
     if (!e) { $('d-trend-sub').textContent = ''; box.replaceChildren(h('p', { class: 'empty' }, '정보 없음')); return; }
-    const by = dlByYear(e), years = Object.keys(by).map(Number).sort((a, b) => b - a);
-    const num = (v) => (v == null ? '—' : e.abs ? short(Math.round(v)) : v.toFixed(1));
-    $('d-trend-sub').textContent = (e.abs ? '네이버 월별 브랜드명 검색수 추정치입니다 (데이터랩 추이를 최근 30일 검색수에 맞춰 환산). ' : '검색수로 환산할 기준이 없어 가장 많았던 달을 100으로 둔 지수입니다. ')
-      + '굵은 숫자는 그 해에 가장 많이 검색된 달입니다.';
-    const last12 = e.v.slice(-12), prev12 = e.v.slice(-24, -12);
-    const a12 = avgOf(last12), p12 = avgOf(prev12), ch12 = p12 ? (a12 - p12) / p12 : null;
-    const pi = e.v.indexOf(Math.max(...e.v)), pm = DL.months[pi];
+    const P = dlPeriods(e, trendMode), Y = trendMode === 'year' ? P : dlPeriods(e, 'year');
+    $('d-trend-sub').textContent = `네이버 검색 관심도의 ${Y[0].y}년부터 지금까지 흐름입니다. 막대가 높을수록 그 기간에 많이 찾았다는 뜻이고, 회색 막대는 아직 끝나지 않은 기간입니다.`;
+    const by = dlByYear(e), cy = Y[Y.length - 1].y, ch = yoy(by, cy), peak = Y.slice().sort((a, b) => b.v - a.v)[0];
     const sum = h('p', { class: 'tsum' },
-      h('span', null, '최근 12개월 월평균 ', h('b', null, num(a12))),
-      h('span', null, '전년 대비 ', h('b', { class: ch12 == null ? '' : ch12 >= 0 ? 'up' : 'down' }, ch12 == null ? '—' : (ch12 >= 0 ? '+' : '') + pct(ch12, 1))),
-      h('span', null, '역대 최고 ', h('b', null, `${pm.slice(0, 4)}년 ${+pm.slice(5)}월`), ` (${num(e.v[pi])})`));
-    const show = trendAll ? years : years.slice(0, 3);
-    const head = h('tr', null, h('th', null, '연도'), ...Array.from({ length: 12 }, (_, i) => h('th', null, (i + 1) + '월')), h('th', { class: 'avg' }, '월평균'), h('th', null, '전년 대비'));
-    const body = show.map((y) => {
-      const row = by[y], mx = Math.max(...row.filter((v) => v != null)), n = row.filter((v) => v != null).length;
-      return h('tr', null, h('td', null, String(y), n < 12 ? h('small', null, ` ${n}개월`) : ''),
-        ...row.map((v) => h('td', { class: v == null ? 'na' : v === mx ? 'pk' : '' }, num(v))),
-        h('td', { class: 'avg' }, num(avgOf(row))), chTd(yoy(by, y)));
-    });
-    const more = years.length > 3 ? h('button', { type: 'button', class: 'more', onclick: () => { trendAll = !trendAll; renderBrandTrend(name); } },
-      trendAll ? '최근 3년만 보기' : `${years[years.length - 1]}년부터 전체 보기`) : '';
-    box.replaceChildren(sum, h('div', { class: 'tablewrap' }, h('table', { class: 'yt' }, h('thead', null, head), h('tbody', null, body))), more);
+      h('span', null, `${cy}년 전년 대비 `, h('b', { class: ch == null ? '' : ch >= 0 ? 'up' : 'down' }, pctCh(ch))),
+      h('span', null, '가장 많이 찾은 해 ', h('b', null, `${peak.y}년`)));
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '기간 단위' }, ...[['year', '연도별'], ['quarter', '분기별']].map(([k, t]) =>
+      h('button', { type: 'button', 'aria-pressed': String(trendMode === k), onclick: () => { trendMode = k; renderBrandTrend(name); } }, t)));
+    const chart = h('div', { class: 'chart' });
+    box.replaceChildren(h('div', { style: 'display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between' }, sum, seg), chart);
     box.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+    vbars(chart, P.map((p) => ({ tick: p.tick, v: p.v, partial: p.partial,
+      tip: [p.label + (p.partial ? ` (${p.n}개월)` : ''), (trendMode === 'year' ? '전년 대비 ' : '전년 같은 분기 대비 ') + pctCh(p.ch)] })), `${name} ${trendMode === 'year' ? '연도별' : '분기별'} 검색 관심도`);
+  }
+  // 표 안에 넣는 작은 연도별 막대
+  function spark(vals) {
+    const W = 132, Ht = 26, max = Math.max(1e-9, ...vals), st = W / vals.length;
+    const svg = s('svg', { width: W, height: Ht, viewBox: `0 0 ${W} ${Ht}`, 'aria-hidden': 'true' });
+    vals.forEach((v, i) => { const bh = v > 0 ? Math.max(1, (v / max) * Ht) : 0; const r = s('rect', { x: i * st + 1, y: Ht - bh, width: st - 2, height: bh }); r.style.fill = i === vals.length - 1 ? 'var(--bar2)' : 'var(--bar)'; svg.append(r); });
+    return svg;
   }
 
   function segRanks(name) {
@@ -1043,29 +1082,29 @@
       };
     }).sort((a, b) => b.product_volume - a.product_volume);
     hbars($('cat-chart'), rows, {
-      aria: '분류별 상품 키워드 검색 합계, 1위 ' + rows[0].category,
-      label: (r) => r.category, value: (r) => r.product_volume, valueText: (r) => fmt(r.product_volume), color: (r) => catColor(r.category),
+      aria: '분류별 관심도, 1위 ' + rows[0].category,
+      label: (r) => r.category, value: (r) => r.product_volume, valueText: (r) => `브랜드 ${r.count}개`, color: (r) => catColor(r.category),
       onClick: (r) => { S.rankCat = r.category; $('rank-cat').value = r.category; S.rankAll = false; renderRanking(); $('ranking').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); },
-      tip: (r) => [r.category, '브랜드 ' + r.count + '개', '상품 키워드 검색 ' + fmt(r.product_volume), '누르면 순위를 이 분류로 거릅니다'],
+      tip: (r) => [r.category, '브랜드 ' + r.count + '개', '누르면 순위를 이 분류로 거릅니다'],
     });
     $('cat-table').replaceChildren(...rows.map((r) => h('tr', null,
-      h('td', null, catChip(r.category)), h('td', { class: 'num' }, r.count), h('td', { class: 'num' }, fmt(r.product_volume)),
+      h('td', null, catChip(r.category)), h('td', { class: 'num' }, r.count),
       h('td', null, r.top_items || '—'), h('td', { class: 'wide' }, r.brands)
     )));
   }
 
   const TS = { mode: 'up', cat: '' };
   function renderYearTrend(box) {
-    const ys = [...new Set(DL.months.map((m) => +m.slice(0, 4)))].sort((a, b) => b - a).slice(0, 3).reverse();
-    const cy = ys[ys.length - 1], nCur = DL.months.filter((m) => +m.slice(0, 4) === cy).length;
-    $('trend-sub').textContent = `네이버 브랜드명 검색수의 연도별 월평균(추정)입니다. ${cy}년은 ${nCur}개월 평균이고, 전년 대비는 같은 달끼리 비교합니다. 브랜드를 누르면 상세로 이동합니다. ${DL.collected_at} 수집.`;
+    const yAll = [...new Set(DL.months.map((m) => +m.slice(0, 4)))].sort((a, b) => a - b);
+    const cy = yAll[yAll.length - 1];
+    $('trend-sub').textContent = `네이버 검색 관심도의 ${yAll[0]}년~${cy}년 흐름과 전년 대비 변화입니다. 전년 대비는 같은 달끼리 비교합니다. 브랜드를 누르면 상세로 이동합니다. ${DL.collected_at} 수집.`;
     const rows = D.brands.map((b) => {
       const e = DLB[b.brand];
       if (!e || !e.abs) return null;
-      const by = dlByYear(e);
-      return { b, avg: ys.map((y) => (by[y] ? avgOf(by[y]) : null)), ch: yoy(by, cy) };
+      const by = dlByYear(e), avg = yAll.map((y) => avgOf(by[y]) || 0);
+      return { b, avg, ch: yoy(by, cy) };
     }).filter(Boolean);
-    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '정렬' }, ...[['up', '급상승'], ['down', '급하락'], ['vol', '검색 많은 순']].map(([k, t]) =>
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '정렬' }, ...[['up', '급상승'], ['down', '급하락'], ['vol', '많이 찾는 순']].map(([k, t]) =>
       h('button', { type: 'button', 'aria-pressed': String(TS.mode === k), onclick: () => { TS.mode = k; renderTrend(); } }, t)));
     const sel = h('select', { 'aria-label': '분류 필터', onchange: (ev) => { TS.cat = ev.target.value; renderTrend(); } }, new Option('전체 분류', ''), ...[...cats].map((c) => new Option(c, c)));
     sel.value = TS.cat;
@@ -1078,14 +1117,13 @@
     }
     list = list.slice(0, 20);
     const table = h('table', { class: 'yt' },
-      h('thead', null, h('tr', null, h('th', null, '브랜드'), h('th', { style: 'text-align:left' }, '분류'), ...ys.map((y, i) => h('th', { class: i === ys.length - 1 ? 'avg' : '' }, y + '년')), h('th', null, '전년 대비'))),
+      h('thead', null, h('tr', null, h('th', null, '브랜드'), h('th', { style: 'text-align:left' }, '분류'), h('th', null, `${String(yAll[0]).slice(2)}~${String(cy).slice(2)}년 흐름`), h('th', null, '전년 대비'))),
       h('tbody', null, list.length ? list.map((r) => h('tr', null,
         h('td', null, h('button', { type: 'button', class: 'link', onclick: () => selectBrand(r.b.brand, true) }, r.b.brand)),
         h('td', { style: 'text-align:left;color:var(--muted)' }, r.b.category),
-        ...r.avg.map((v, i) => h('td', { class: (v == null ? 'na' : '') + (i === ys.length - 1 ? ' avg' : '') }, v == null ? '—' : short(Math.round(v)))),
-        chTd(r.ch))) : [h('tr', null, h('td', { colspan: 3 + ys.length, class: 'empty' }, '해당하는 브랜드가 없습니다.'))]));
+        h('td', null, spark(r.avg)), chTd(r.ch))) : [h('tr', null, h('td', { colspan: 4, class: 'empty' }, '해당하는 브랜드가 없습니다.'))]));
     box.append(h('div', { class: 'controls', style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center' }, seg, sel),
-      h('p', { class: 'sub' }, TS.mode === 'vol' ? '올해 월평균 검색수가 많은 순 상위 20개' : `전년 대비 ${TS.mode === 'up' ? '상승' : '하락'} 폭이 큰 순 상위 20개 (월평균 검색 3,000 이상인 브랜드만)`),
+      h('p', { class: 'sub' }, TS.mode === 'vol' ? '올해 가장 많이 찾는 브랜드 상위 20개' : `전년 대비 ${TS.mode === 'up' ? '상승' : '하락'} 폭이 큰 순 상위 20개 (찾는 사람이 아주 적은 브랜드는 제외)`),
       h('div', { class: 'tablewrap' }, table));
   }
 
