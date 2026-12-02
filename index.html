@@ -184,9 +184,50 @@
   dt { font-weight: 700; } dd { margin: 0; color: var(--muted); }
   .sitefoot { border-top: 1px solid var(--line); margin-top: 72px; padding-top: 20px; color: var(--faint); font-size: 11px; }
   [hidden] { display: none !important; }
+  /* 계정 · 즐겨찾기 · 마이페이지 */
+  .acct { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+  .acct button { font: inherit; background: none; border: 0; color: #fff; cursor: pointer; padding: 6px 0; }
+  .acct button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .acct .who { color: #8f8f8f; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fav { font: inherit; font-size: 13px; font-weight: 700; border: 1px solid var(--ink); background: #fff; color: var(--ink); padding: 8px 14px; cursor: pointer; border-radius: 0; white-space: nowrap; }
+  .fav[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .fav .st { color: var(--accent); margin-right: 4px; }
+  .fav[aria-pressed="true"] .st { color: #fff; }
+  .favs { font: inherit; background: none; border: 0; cursor: pointer; padding: 0 4px; font-size: 16px; line-height: 1; color: var(--faint); }
+  .favs[aria-pressed="true"] { color: var(--accent); }
+  dialog.login { border: 0; padding: 0; width: min(400px, calc(100vw - 32px)); border-radius: 0; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog.login::backdrop { background: rgba(0,0,0,.5); }
+  .login .in { padding: 28px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .login h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  .login p { margin: 0; color: var(--muted); font-size: 13px; }
+  .login .x { position: absolute; top: 10px; right: 12px; font-size: 22px; background: none; border: 0; cursor: pointer; color: var(--muted); }
+  .login .gbtn { font: inherit; font-weight: 700; font-size: 14px; padding: 12px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; border-radius: 0; }
+  .login .or { display: flex; align-items: center; gap: 10px; color: var(--faint); font-size: 12px; }
+  .login .or::before, .login .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+  .login label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .login input { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid #cfcfcf; border-radius: 0; color: var(--ink); }
+  .login input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+  .login .ebtn { font: inherit; font-weight: 700; padding: 11px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; border-radius: 0; }
+  .login .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+  .login .row button { font: inherit; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .login .err { color: var(--accent); font-size: 12px; min-height: 1em; }
+  .login .ok { color: #12a150; font-size: 12px; }
+  .mycards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0; border-top: 1px solid var(--ink); }
+  .mycard { border-bottom: 1px solid var(--line); padding: 22px 4px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .mycard { padding-right: 24px; }
+  .mycard .t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .mycard .t h3 { margin: 0; font-size: 18px; font-weight: 800; }
+  .mycard dl.kv { grid-template-columns: 86px 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
+  .mycard dl.kv dt { font-weight: 400; color: var(--muted); } .mycard dl.kv dd { color: var(--ink); }
+  .mycard .products { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
+  .mycard .prod .nm { font-size: 11px; } .mycard .prod .pr { font-size: 12px; } .mycard .prod .mt, .mycard .prod .og { display: none; }
+  .mytools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .mytools select { font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid #d5d5d5; border-radius: 0; background: #fff; }
   @media (max-width: 640px) {
     dl { grid-template-columns: 1fr; } dd { margin-bottom: 6px; }
     .search { flex-basis: 100%; margin-top: 12px; } .search input { width: 100%; }
+    .acct { order: 2; } .mycards { grid-template-columns: 1fr; } .mycard { padding-right: 4px; }
+    .mycard .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .panel { gap: 48px; } .target { padding: 16px; }
     .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 10px; }
     html { scroll-padding-top: 200px; }
@@ -202,17 +243,22 @@
       <div class="tabs" role="tablist" aria-label="화면">
         <button type="button" role="tab" id="tab-brands" aria-controls="panel-brands" aria-selected="true">브랜드 분석</button>
         <button type="button" role="tab" id="tab-musinsa" aria-controls="panel-musinsa" aria-selected="false">무신사 랭킹</button>
+        <button type="button" role="tab" id="tab-my" aria-controls="panel-my" aria-selected="false">마이페이지</button>
       </div>
       <label class="search"><span hidden>브랜드 검색</span>
         <input id="brand-search" list="brand-list" placeholder="브랜드 검색" autocomplete="off">
       </label>
       <datalist id="brand-list"></datalist>
+      <div class="acct" id="acct"><button type="button" id="acct-login">로그인</button></div>
     </div>
     <nav class="anchors" id="anchors" aria-label="섹션">
       <a href="#ranking">순위</a><a href="#detail">브랜드 상세</a><a href="#by-item">품목별</a><a href="#by-category">분류별</a><a href="#trend">연도별 추이</a><a href="#notes">지표 설명</a>
     </nav>
     <nav class="anchors" id="anchors-m" aria-label="무신사 섹션" hidden>
       <a href="#m-rank">현재 랭킹</a><a href="#m-arc">월간 랭킹 추이</a><a href="#m-demo">성별·연령별 상위 브랜드</a>
+    </nav>
+    <nav class="anchors" id="anchors-my" aria-label="마이페이지 섹션" hidden>
+      <a href="#my-rank">즐겨찾기 랭킹</a><a href="#my-compare">인기 비교</a><a href="#my-cards">브랜드별 정보</a><a href="#my-deals">할인 중인 인기 상품</a><a href="#my-alt">비슷한 브랜드</a>
     </nav>
   </div>
 </div>
@@ -252,7 +298,10 @@
           <h2>브랜드 상세 · <span id="d-name"></span></h2>
           <p class="sub">위쪽 검색창, 순위 막대, 경쟁 브랜드를 눌러도 바뀝니다.</p>
         </div>
-        <select id="brand-select" aria-label="브랜드 선택"></select>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="fav" id="d-fav" aria-pressed="false"><span class="st">☆</span>즐겨찾기</button>
+          <select id="brand-select" aria-label="브랜드 선택"></select>
+        </div>
       </div>
       <div class="kpis">
         <div class="kpi"><span>브랜드명 검색 · 30일</span><strong id="k-brand"></strong></div>
@@ -487,6 +536,35 @@
       </dl>
     </details>
   </div>
+  <!-- 마이페이지 -->
+  <div class="panel" id="panel-my" role="tabpanel" aria-labelledby="tab-my" hidden>
+    <header class="hero">
+      <p class="eyebrow">MY PAGE</p>
+      <h1>내 즐겨찾기 브랜드</h1>
+      <p class="lede" id="my-lede"></p>
+    </header>
+    <div id="my-body"></div>
+  </div>
+
+  <dialog class="login" id="login-dlg" aria-labelledby="login-title">
+    <form method="dialog" class="in" id="login-form" novalidate>
+      <button type="button" class="x" id="login-x" aria-label="닫기">×</button>
+      <h2 id="login-title">로그인</h2>
+      <p id="login-why">즐겨찾기는 로그인한 뒤 쓸 수 있습니다. 보는 것은 로그인 없이도 됩니다.</p>
+      <button type="button" class="gbtn" id="login-google">Google로 계속하기</button>
+      <div class="or">또는 이메일</div>
+      <label>이메일<input type="email" id="login-email" autocomplete="email" required></label>
+      <label>비밀번호<input type="password" id="login-pw" autocomplete="current-password" minlength="6" required></label>
+      <label id="login-pw2-wrap" hidden>비밀번호 확인<input type="password" id="login-pw2" autocomplete="new-password" minlength="6"></label>
+      <p class="err" id="login-err" role="alert"></p>
+      <button type="submit" class="ebtn" id="login-submit">이메일로 로그인</button>
+      <div class="row">
+        <button type="button" id="login-mode">처음이신가요? 회원가입</button>
+        <button type="button" id="login-reset">비밀번호 찾기</button>
+      </div>
+    </form>
+  </dialog>
+
   <p class="sitefoot">네이버 검색광고 키워드도구와 무신사 랭킹을 바탕으로 만든 개인 참고용 페이지입니다. 검색수는 관심도이며 매출이나 판매량이 아닙니다.</p>
 </main>
 
@@ -589,19 +667,24 @@
 
   // ── 탭 ───────────────────────────────────────────────
   function showTab(name, push) {
-    const m = name === 'musinsa';
-    $('panel-brands').hidden = m;
+    const m = name === 'musinsa', my = name === 'my', b = !m && !my;
+    $('panel-brands').hidden = !b;
     $('panel-musinsa').hidden = !m;
-    $('anchors').hidden = m;
+    $('panel-my').hidden = !my;
+    $('anchors').hidden = !b;
     $('anchors-m').hidden = !m;
-    $('tab-brands').setAttribute('aria-selected', String(!m));
+    $('anchors-my').hidden = !my;
+    $('tab-brands').setAttribute('aria-selected', String(b));
     $('tab-musinsa').setAttribute('aria-selected', String(m));
-    if (push) history.replaceState(null, '', m ? '#musinsa' : '#brands');
-    if (m) renderMusinsa(); else renderBrandsTab();
+    $('tab-my').setAttribute('aria-selected', String(my));
+    if (push) history.replaceState(null, '', m ? '#musinsa' : my ? '#my' : '#brands');
+    if (m) renderMusinsa(); else if (my) renderMy(); else renderBrandsTab();
   }
+  const curTab = () => (!$('panel-musinsa').hidden ? 'musinsa' : !$('panel-my').hidden ? 'my' : 'brands');
   $('tab-brands').addEventListener('click', () => showTab('brands', true));
   $('logo').addEventListener('click', (e) => { e.preventDefault(); showTab('brands', true); window.scrollTo({ top: 0 }); });
   $('tab-musinsa').addEventListener('click', () => showTab('musinsa', true));
+  $('tab-my').addEventListener('click', () => showTab('my', true));
 
   // ── 브랜드 찾기 ───────────────────────────────────────
   $('brand-list').replaceChildren(...ranked().map((b) => h('option', { value: b.brand })));
@@ -610,9 +693,10 @@
     const hit = D.brands.find((b) => b.brand.replace(/\s/g, '').toLowerCase() === q) || D.brands.find((b) => b.brand.replace(/\s/g, '').toLowerCase().includes(q));
     if (!q || !hit) return;
     e.target.value = '';
-    if (!$('panel-brands').hidden) selectBrand(hit.brand, true); else { S.brand = hit.brand; showTab('brands', true); selectBrand(hit.brand, true); }
+    goBrand(hit.brand);
   });
 
+  function goBrand(name) { if ($('panel-brands').hidden) { S.brand = name; showTab('brands', true); } selectBrand(name, true); }
   function selectBrand(name, scroll) {
     S.brand = name;
     renderRanking();
@@ -1044,6 +1128,7 @@
     )) : [h('tr', null, h('td', { colspan: 4, class: 'empty' }, '키워드가 없습니다.'))]));
     renderBrandTrend(name);
     renderBrandMusinsa(name);
+    paintFav();
   }
 
   function itemOrder() {
@@ -1351,12 +1436,271 @@
     $('arc-latest').replaceChildren(...(ARC.latest[code] || []).map(([rank, brand, name]) => h('li', { title: name }, h('b', null, brand), ' ' + name)));
   }
 
+  // ── 계정 · 즐겨찾기 (Firebase) ─────────────────────────
+  // Firebase 는 아래 <script type="module"> 이 불러와 window.BIFB 로 넘겨준다. 로그인 상태는 'bi-auth' 이벤트로 온다.
+  const A = { user: null, favs: [], loaded: false, pending: null, signup: false };
+  const isFav = (b) => A.favs.includes(b);
+  const fb = () => window.BIFB;
+  function paintAcct() {
+    const box = $('acct');
+    if (!A.user) { box.replaceChildren(h('button', { type: 'button', onclick: () => openLogin() }, '로그인')); }
+    else box.replaceChildren(h('span', { class: 'who', title: A.user.email || '' }, A.user.name || A.user.email || '로그인됨'),
+      h('button', { type: 'button', onclick: () => showTab('my', true) }, '마이페이지'),
+      h('button', { type: 'button', onclick: () => fb() && fb().out() }, '로그아웃'));
+    $('tab-my').hidden = !A.user;
+  }
+  function paintFav() {
+    const b = current().brand, on = !!A.user && isFav(b);
+    $('d-fav').setAttribute('aria-pressed', String(on));
+    $('d-fav').replaceChildren(h('span', { class: 'st' }, on ? '★' : '☆'), on ? '즐겨찾기됨' : '즐겨찾기');
+    $('d-fav').title = on ? '누르면 즐겨찾기에서 뺍니다' : '누르면 즐겨찾기에 넣습니다';
+  }
+  async function toggleFav(b) {
+    if (!A.user) { A.pending = b; openLogin('즐겨찾기는 로그인한 뒤 쓸 수 있습니다. 로그인하면 ' + b + '이(가) 바로 즐겨찾기에 들어갑니다.'); return; }
+    const before = A.favs.slice();
+    A.favs = isFav(b) ? A.favs.filter((x) => x !== b) : [...A.favs, b];
+    paintFav(); if (!$('panel-my').hidden) renderMy();
+    try { await fb().saveFavs(A.user.uid, A.favs); }
+    catch (e) { A.favs = before; paintFav(); if (!$('panel-my').hidden) renderMy(); alert('즐겨찾기를 저장하지 못했습니다. 잠시 뒤 다시 해 주세요. (' + (e.code || e.message) + ')'); }
+  }
+  $('d-fav').addEventListener('click', () => toggleFav(current().brand));
+
+  const AUTH_ERR = {
+    'auth/invalid-email': '이메일 형식이 올바르지 않습니다.', 'auth/missing-password': '비밀번호를 입력해 주세요.',
+    'auth/weak-password': '비밀번호는 6자 이상이어야 합니다.', 'auth/email-already-in-use': '이미 가입된 이메일입니다. 로그인해 주세요.',
+    'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않습니다.', 'auth/wrong-password': '이메일 또는 비밀번호가 맞지 않습니다.',
+    'auth/user-not-found': '가입되지 않은 이메일입니다.', 'auth/too-many-requests': '시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.',
+    'auth/popup-closed-by-user': '로그인 창이 닫혔습니다.', 'auth/cancelled-popup-request': '로그인 창이 닫혔습니다.',
+    'auth/popup-blocked': '팝업이 막혔습니다. 브라우저에서 이 사이트의 팝업을 허용해 주세요.',
+    'auth/operation-not-allowed': '이 로그인 방식이 아직 켜져 있지 않습니다 (Firebase 콘솔 → Authentication → 로그인 방법).',
+    'auth/unauthorized-domain': '이 주소가 Firebase 승인된 도메인에 없습니다 (Authentication → 설정 → 승인된 도메인).',
+    'auth/network-request-failed': '네트워크 오류입니다. 연결을 확인해 주세요.',
+  };
+  const authMsg = (e) => AUTH_ERR[e && e.code] || ('로그인하지 못했습니다. ' + ((e && (e.code || e.message)) || ''));
+  function setMode(signup) {
+    A.signup = signup;
+    $('login-title').textContent = signup ? '회원가입' : '로그인';
+    $('login-submit').textContent = signup ? '이메일로 가입하기' : '이메일로 로그인';
+    $('login-mode').textContent = signup ? '이미 계정이 있나요? 로그인' : '처음이신가요? 회원가입';
+    $('login-pw2-wrap').hidden = !signup;
+    $('login-reset').hidden = signup;
+    $('login-pw').autocomplete = signup ? 'new-password' : 'current-password';
+    $('login-err').textContent = ''; $('login-err').className = 'err';
+  }
+  function openLogin(why) {
+    setMode(false);
+    $('login-why').textContent = why || '즐겨찾기와 마이페이지는 로그인한 뒤 쓸 수 있습니다. 보는 것은 로그인 없이도 됩니다.';
+    if (!fb()) { $('login-err').textContent = window.BIFB_ERR ? '로그인 기능을 불러오지 못했습니다. 새로고침해 주세요.' : '로그인 기능을 불러오는 중입니다…'; }
+    const d = $('login-dlg');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  const closeLogin = () => { const d = $('login-dlg'); if (d.close) d.close(); else d.removeAttribute('open'); };
+  $('login-x').addEventListener('click', closeLogin);
+  $('login-dlg').addEventListener('click', (e) => { if (e.target === $('login-dlg')) closeLogin(); });
+  $('login-mode').addEventListener('click', () => setMode(!A.signup));
+  const busy = (on) => ['login-google', 'login-submit'].forEach((id) => { $(id).disabled = on; });
+  $('login-google').addEventListener('click', async () => {
+    if (!fb()) return;
+    busy(true); $('login-err').textContent = '';
+    try { await fb().google(); } catch (e) { $('login-err').textContent = authMsg(e); } finally { busy(false); }
+  });
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!fb()) return;
+    const em = $('login-email').value.trim(), pw = $('login-pw').value;
+    $('login-err').className = 'err';
+    if (!em || !pw) { $('login-err').textContent = '이메일과 비밀번호를 입력해 주세요.'; return; }
+    if (A.signup && pw !== $('login-pw2').value) { $('login-err').textContent = '비밀번호 확인이 같지 않습니다.'; return; }
+    busy(true); $('login-err').textContent = '';
+    try { await (A.signup ? fb().emailUp(em, pw) : fb().emailIn(em, pw)); }
+    catch (er) { $('login-err').textContent = authMsg(er); } finally { busy(false); }
+  });
+  $('login-reset').addEventListener('click', async () => {
+    const em = $('login-email').value.trim();
+    if (!em) { $('login-err').textContent = '비밀번호를 찾을 이메일을 먼저 입력해 주세요.'; return; }
+    if (!fb()) return;
+    try { await fb().reset(em); $('login-err').className = 'ok'; $('login-err').textContent = em + ' 로 비밀번호 재설정 메일을 보냈습니다.'; }
+    catch (er) { $('login-err').className = 'err'; $('login-err').textContent = authMsg(er); }
+  });
+  window.addEventListener('bi-auth', async (ev) => {
+    A.user = ev.detail; A.favs = []; A.loaded = false;
+    paintAcct();
+    if (A.user) {
+      closeLogin();
+      try { A.favs = await fb().loadFavs(A.user.uid); } catch (e) { console.warn('즐겨찾기 불러오기 실패', e); }
+      A.loaded = true;
+      if (A.pending) { const b = A.pending; A.pending = null; if (!isFav(b)) await toggleFav(b); }
+    } else if (!$('panel-my').hidden) { /* 로그아웃하면 마이페이지에 로그인 안내가 보인다 */ }
+    paintFav();
+    if (!$('panel-my').hidden) renderMy();
+  });
+  window.addEventListener('bi-fb-error', () => { if ($('login-dlg').open) $('login-err').textContent = '로그인 기능을 불러오지 못했습니다. 새로고침해 주세요.'; });
+  paintAcct();
+
+  // ── 마이페이지 ─────────────────────────────────────
+  // 가격대: 무신사 → 29CM → AI 추정 (장르별 [이름, 최저, 중간|null, 최고])
+  function priceOf(b) {
+    const m = MPB[b], c = C29B[b], e = PE[b];
+    const take = (pr, order) => Object.entries(pr || {}).sort((x, y) => ((order.indexOf(x[0]) + 99) % 99) - ((order.indexOf(y[0]) + 99) % 99) || y[1].count - x[1].count).map(([g, r]) => [g, r.min, r.median, r.max]);
+    if (m && m.status === 'ok') return { src: '무신사', rows: take(m.price, m.groups.map((g) => g.genre)) };
+    if (c) return { src: '29CM', rows: take(c.price, c.groups.map((g) => g.genre)) };
+    if (e) return { src: 'AI 추정', rows: e.items.map(([g, lo, hi]) => [g, lo, null, hi]) };
+    return { src: '', rows: [] };
+  }
+  // 인기 상품 몇 개 (무신사 → 29CM)
+  function topProducts(b, n) {
+    const m = MPB[b], c = C29B[b];
+    if (m && m.status === 'ok') return { card: mpCard, list: m.groups.flatMap((g) => g.items).sort((x, y) => (x.overall || 999) - (y.overall || 999)).slice(0, n) };
+    if (c) return { card: c29Card, list: c.groups.flatMap((g) => g.items).sort((x, y) => x.order - y.order).slice(0, n) };
+    return { card: null, list: [] };
+  }
+  function targetText(b) {
+    const e = DLB[b];
+    if (e && (e.male != null || e.ages)) {
+      const g = e.male == null ? '' : e.male >= 0.6 ? '남성 중심' : e.male <= 0.4 ? '여성 중심' : '남녀 고루';
+      const ages = e.ages ? DL.age_labels.map((l, i) => [l, e.ages[i]]).sort((x, y) => y[1] - x[1]) : [];
+      const a = ages.length ? ages.filter((x) => x[1] >= ages[0][1] * 0.85).slice(0, 2).map((x) => x[0]).join('·') : '';
+      return [g, a].filter(Boolean).join(' · ');
+    }
+    if (M) { const T = targetOf(b); return [T.gender, T.age].filter(Boolean).join(' · ') || '정보 없음'; }
+    return '정보 없음';
+  }
+  const range = (r) => (r.length ? (r[2] != null ? `${short(r[1])}~${short(r[3])}원 (중간 ${short(r[2])}원)` : `≈ ${short(r[1])}~${short(r[3])}원`) : '');
+  const MS = { sort: 'brand_volume' };
+  function renderMy() {
+    const body = $('my-body');
+    if (!A.user) {
+      $('my-lede').textContent = '로그인하면 관심 브랜드를 모아서 랭킹·인기 비교·가격대를 한눈에 볼 수 있습니다.';
+      body.replaceChildren(h('button', { type: 'button', class: 'more', onclick: () => openLogin() }, '로그인 / 회원가입'));
+      return;
+    }
+    if (!A.loaded) { $('my-lede').textContent = '즐겨찾기를 불러오는 중입니다…'; body.replaceChildren(); return; }
+    const favs = A.favs.filter((b) => byName.has(b));
+    if (!favs.length) {
+      $('my-lede').textContent = '아직 즐겨찾기한 브랜드가 없습니다. 브랜드 상세에서 ☆ 즐겨찾기를 누르면 여기에 모입니다.';
+      body.replaceChildren(h('button', { type: 'button', class: 'more', onclick: () => { showTab('brands', true); $('detail').scrollIntoView(); } }, '브랜드 둘러보기'));
+      return;
+    }
+    const all = ranked().filter(counted), rankOf = (b) => { const i = all.findIndex((x) => x.brand === b); return i < 0 ? null : i + 1; };
+    const info = favs.map((b) => {
+      const x = byName.get(b), e = DLB[b], by = e ? dlByYear(e) : null, yrs = by ? Object.keys(by).map(Number).sort((p, q) => p - q) : [];
+      return { b, x, rank: rankOf(b), mr: musinsaRankOf(b), ch: by ? yoy(by, yrs[yrs.length - 1]) : null,
+        a12: e ? avgOf(e.v.slice(-12)) : null, abs: e && e.abs, years: yrs, yavg: by ? yrs.map((y) => avgOf(by[y]) || 0) : [] };
+    });
+    const top = info.slice().sort((p, q) => q.x.brand_volume - p.x.brand_volume)[0];
+    const up = info.filter((r) => r.ch != null).sort((p, q) => q.ch - p.ch)[0];
+    $('my-lede').replaceChildren('즐겨찾기 ', h('strong', null, favs.length + '개'), ' 브랜드 가운데 지금 가장 많이 찾는 브랜드는 ', h('strong', null, top.b),
+      ...(up && up.ch > 0 ? [', 작년보다 가장 많이 오른 브랜드는 ', h('strong', null, up.b), ` (${pctCh(up.ch)})`] : []), '입니다.');
+
+    // 1) 랭킹 표
+    const sorters = { brand_volume: (p, q) => q.x.brand_volume - p.x.brand_volume, ch: (p, q) => (q.ch ?? -9) - (p.ch ?? -9), musinsa: (p, q) => mnum(p.mr) - mnum(q.mr) };
+    function mnum(t) { const m = /무신사 (\d+)위/.exec(t || '') || /부티크 (\d+)위/.exec(t || ''); return m ? +m[1] : 99999; }
+    const rows = info.slice().sort(sorters[MS.sort]);
+    const sortSeg = h('div', { class: 'seg', role: 'group', 'aria-label': '정렬' }, ...[['brand_volume', '검색 많은 순'], ['ch', '전년 대비 상승순'], ['musinsa', '무신사 순위순']].map(([k, t]) =>
+      h('button', { type: 'button', 'aria-pressed': String(MS.sort === k), onclick: () => { MS.sort = k; renderMy(); } }, t)));
+    const rankTable = h('div', { class: 'tablewrap' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, '브랜드'), h('th', null, '분류'), h('th', { class: 'num' }, '30일 검색'), h('th', { class: 'num' }, '전체 순위'),
+        h('th', { class: 'num' }, '전년 대비'), h('th', null, '무신사'), h('th', null, '주 고객'), h('th', null, '대표 가격대'), h('th', null, ''))),
+      h('tbody', null, rows.map((r, i) => {
+        const pr = priceOf(r.b);
+        return h('tr', null, h('td', { class: 'num' }, i + 1),
+          h('td', null, h('button', { type: 'button', class: 'link', onclick: () => goBrand(r.b) }, r.b)),
+          h('td', null, catChip(r.x.category)),
+          h('td', { class: 'num' }, (approx(r.x) ? '≈ ' : '') + fmt(r.x.brand_volume)),
+          h('td', { class: 'num' }, r.rank ? r.rank + '위' : '—'), chTd(r.ch, 'num'),
+          h('td', null, r.mr && r.mr !== '순위 없음' ? r.mr : h('span', { class: 'est' }, '순위 없음')),
+          h('td', null, targetText(r.b)),
+          h('td', null, pr.rows.length ? [pr.rows[0][0] + ' ', h('span', { class: pr.src === 'AI 추정' ? 'est' : '' }, range(pr.rows[0]))] : h('span', { class: 'est' }, '정보 없음')),
+          h('td', null, h('button', { type: 'button', class: 'favs', 'aria-pressed': 'true', title: '즐겨찾기에서 빼기', onclick: () => toggleFav(r.b) }, '★')));
+      }))));
+
+    // 2) 인기 비교: 최근 12개월 월평균 검색 막대 + 연도별 흐름
+    const cmpBox = h('div', { class: 'chart' });
+    const cmp = info.filter((r) => r.a12 != null && r.abs).sort((p, q) => q.a12 - p.a12);
+    const flow = h('div', { class: 'tablewrap' }, h('table', { class: 'yt' },
+      h('thead', null, h('tr', null, h('th', null, '브랜드'), h('th', null, `${info[0].years[0] || 2016}년~ 흐름`), h('th', { class: 'avg' }, '최근 12개월 월평균'), h('th', null, '전년 대비'))),
+      h('tbody', null, cmp.map((r) => h('tr', null, h('td', null, h('button', { type: 'button', class: 'link', onclick: () => goBrand(r.b) }, r.b)), h('td', null, spark(r.yavg)),
+        h('td', { class: 'avg' }, short(Math.round(r.a12))), chTd(r.ch))))));
+
+    // 3) 브랜드별 카드
+    const cards = h('div', { class: 'mycards' }, ...info.map((r) => {
+      const items = D.items.filter((x) => x.brand === r.b).sort((p, q) => q.volume - p.volume).slice(0, 3).map((x) => `${x.item} ${pct(x.share)}`).join(' · ');
+      const pr = priceOf(r.b), tp = topProducts(r.b, 4);
+      return h('div', { class: 'mycard' },
+        h('div', { class: 't' }, h('h3', null, r.b), h('div', { style: 'display:flex;gap:10px;align-items:center' },
+          h('button', { type: 'button', class: 'link', style: 'font-size:12px;font-weight:400;text-decoration:underline', onclick: () => goBrand(r.b) }, '상세 보기'),
+          h('button', { type: 'button', class: 'favs', 'aria-pressed': 'true', title: '즐겨찾기에서 빼기', onclick: () => toggleFav(r.b) }, '★'))),
+        h('dl', { class: 'kv' },
+          h('dt', null, '분류'), h('dd', null, r.x.category),
+          h('dt', null, '주 고객'), h('dd', null, targetText(r.b)),
+          h('dt', null, '주력 품목'), h('dd', null, items || '정보 없음'),
+          h('dt', null, '가격대' + (pr.src ? ` (${pr.src})` : '')), h('dd', null, pr.rows.length ? pr.rows.slice(0, 3).map((x) => h('div', null, x[0] + ' ', h('span', { class: pr.src === 'AI 추정' ? 'est' : '' }, range(x)))) : '정보 없음')),
+        tp.list.length ? h('div', { class: 'products' }, ...tp.list.map(tp.card)) : null);
+    }));
+
+    // 4) 할인 중인 인기 상품
+    const deals = favs.flatMap((b) => { const t = topProducts(b, 40); return t.list.filter((p) => p.discount >= 20 && !p.soldout).map((p) => ({ b, p, card: t.card })); })
+      .sort((x, y) => y.p.discount - x.p.discount).slice(0, 12);
+
+    // 5) 비슷한 브랜드 (즐겨찾기에 없는 경쟁 브랜드)
+    const alt = new Map();
+    favs.forEach((b) => D.competitors.filter((c) => c.brand === b && !favs.includes(c.competitor)).forEach((c) => {
+      const a = alt.get(c.competitor) || { b: c.competitor, score: 0, from: [] }; a.score += c.score; a.from.push(b); alt.set(c.competitor, a);
+    }));
+    const alts = [...alt.values()].sort((x, y) => y.score - x.score).slice(0, 8);
+
+    const sec = (id, title, sub, ...kids) => h('section', { class: 'card', id }, h('div', { class: 'head' }, h('div', null, h('h2', null, title), sub ? h('p', { class: 'sub' }, sub) : null)), ...kids);
+    body.replaceChildren(h('div', { class: 'panel', style: 'padding:0' },
+      sec('my-rank', '즐겨찾기 랭킹', '최근 30일 네이버 검색·무신사 순위·가격대를 한 표로 봅니다. ★를 누르면 즐겨찾기에서 빠집니다.', h('div', { class: 'mytools' }, sortSeg), rankTable),
+      sec('my-compare', '인기 비교', '최근 12개월 월평균 네이버 검색수(추정)와 2016년부터의 연도별 흐름입니다.', cmpBox, flow),
+      sec('my-cards', '브랜드별 주요 정보', '주 고객·주력 품목·가격대와 지금 잘 팔리는 상품입니다. 가격대는 무신사 → 29CM → AI 추정 순으로 채웁니다.', cards),
+      sec('my-deals', '할인 중인 인기 상품', '즐겨찾기 브랜드의 인기 상품 가운데 20% 이상 할인 중인 상품입니다 (할인율 높은 순).',
+        deals.length ? h('div', { class: 'products' }, ...deals.map((d) => d.card(d.p))) : h('p', { class: 'empty' }, '지금 20% 이상 할인 중인 인기 상품이 없습니다.')),
+      sec('my-alt', '함께 보면 좋은 브랜드', '즐겨찾기 브랜드와 품목 구성·함께 검색·분류가 비슷한데 아직 즐겨찾기하지 않은 브랜드입니다.',
+        alts.length ? h('ul', { class: 'list' }, ...alts.map((a) => h('li', null,
+          h('div', null, h('button', { type: 'button', class: 'link', onclick: () => goBrand(a.b) }, a.b), h('span', { class: 'why' }, `${a.from.join(', ')}와 비슷함 · ${(byName.get(a.b) || {}).category || ''}`)),
+          h('button', { type: 'button', class: 'favs', 'aria-pressed': 'false', title: '즐겨찾기에 넣기', onclick: () => toggleFav(a.b) }, '☆')))) : h('p', { class: 'empty' }, '추천할 브랜드가 없습니다.'))));
+    hbars(cmpBox, cmp, { aria: '즐겨찾기 브랜드 최근 12개월 월평균 검색', label: (r) => r.b, value: (r) => r.a12, valueText: (r) => short(Math.round(r.a12)) + (r.ch != null ? ' · ' + pctCh(r.ch) : ''),
+      color: () => 'var(--bar)', onClick: (r) => goBrand(r.b), tip: (r) => [r.b, '최근 12개월 월평균 ' + fmt(Math.round(r.a12)), '전년 대비 ' + pctCh(r.ch)] });
+  }
+
   renderHeader();
-  const start = /^#m(usinsa|-)/.test(location.hash) ? 'musinsa' : 'brands';
+  const start = /^#m(usinsa|-)/.test(location.hash) ? 'musinsa' : /^#my/.test(location.hash) ? 'my' : 'brands';
   showTab(start, false);
   let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => showTab($('panel-musinsa').hidden ? 'brands' : 'musinsa', false), 150); });
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => showTab(curTab(), false), 150); });
 })();
+</script>
+<script type="module">
+  // Firebase 웹 설정값은 원래 공개되는 값이다 (보안은 Firestore 규칙으로 지킨다).
+  const cfg = {
+    apiKey: "AIzaSyAM8WbOkHeE9cv5rJVdfOTFAqzhXsvG3UM",
+    authDomain: "brand-insight-c141d.firebaseapp.com",
+    projectId: "brand-insight-c141d",
+    storageBucket: "brand-insight-c141d.firebasestorage.app",
+    messagingSenderId: "944969299739",
+    appId: "1:944969299739:web:d1d0fa75229ad1f7e4c5be",
+  };
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  try {
+    const [{ initializeApp }, Au, Fs] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
+    const app = initializeApp(cfg), auth = Au.getAuth(app), db = Fs.getFirestore(app);
+    auth.languageCode = 'ko';
+    window.BIFB = {
+      google: () => Au.signInWithPopup(auth, new Au.GoogleAuthProvider()),
+      emailIn: (e, p) => Au.signInWithEmailAndPassword(auth, e, p),
+      emailUp: (e, p) => Au.createUserWithEmailAndPassword(auth, e, p),
+      reset: (e) => Au.sendPasswordResetEmail(auth, e),
+      out: () => Au.signOut(auth),
+      loadFavs: async (uid) => { const s = await Fs.getDoc(Fs.doc(db, 'users', uid)); const f = s.exists() ? s.data().favorites : null; return Array.isArray(f) ? f.filter((x) => typeof x === 'string') : []; },
+      saveFavs: (uid, list) => Fs.setDoc(Fs.doc(db, 'users', uid), { favorites: list, updatedAt: Fs.serverTimestamp() }, { merge: true }),
+    };
+    Au.onAuthStateChanged(auth, (u) => window.dispatchEvent(new CustomEvent('bi-auth', { detail: u ? { uid: u.uid, email: u.email, name: u.displayName } : null })));
+  } catch (e) {
+    console.warn('Firebase 를 불러오지 못했습니다', e);
+    window.BIFB_ERR = e;
+    window.dispatchEvent(new Event('bi-fb-error'));
+  }
 </script>
 </body>
 </html>
