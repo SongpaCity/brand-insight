@@ -202,16 +202,8 @@
   .login p { margin: 0; color: var(--muted); font-size: 13px; }
   .login .x { position: absolute; top: 10px; right: 12px; font-size: 22px; background: none; border: 0; cursor: pointer; color: var(--muted); }
   .login .gbtn { font: inherit; font-weight: 700; font-size: 14px; padding: 12px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; border-radius: 0; }
-  .login .or { display: flex; align-items: center; gap: 10px; color: var(--faint); font-size: 12px; }
-  .login .or::before, .login .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
-  .login label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-  .login input { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid #cfcfcf; border-radius: 0; color: var(--ink); }
-  .login input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
-  .login .ebtn { font: inherit; font-weight: 700; padding: 11px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; border-radius: 0; }
-  .login .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
-  .login .row button { font: inherit; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  .login .err { color: var(--accent); font-size: 12px; min-height: 1em; }
-  .login .ok { color: #12a150; font-size: 12px; }
+  .login .err { color: var(--accent); font-size: 12px; }
+  .login .err:empty { display: none; }
   .mycards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0; border-top: 1px solid var(--ink); }
   .mycard { border-bottom: 1px solid var(--line); padding: 22px 4px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .mycard { padding-right: 24px; }
@@ -552,16 +544,8 @@
       <h2 id="login-title">로그인</h2>
       <p id="login-why">즐겨찾기는 로그인한 뒤 쓸 수 있습니다. 보는 것은 로그인 없이도 됩니다.</p>
       <button type="button" class="gbtn" id="login-google">Google로 계속하기</button>
-      <div class="or">또는 이메일</div>
-      <label>이메일<input type="email" id="login-email" autocomplete="email" required></label>
-      <label>비밀번호<input type="password" id="login-pw" autocomplete="current-password" minlength="6" required></label>
-      <label id="login-pw2-wrap" hidden>비밀번호 확인<input type="password" id="login-pw2" autocomplete="new-password" minlength="6"></label>
       <p class="err" id="login-err" role="alert"></p>
-      <button type="submit" class="ebtn" id="login-submit">이메일로 로그인</button>
-      <div class="row">
-        <button type="button" id="login-mode">처음이신가요? 회원가입</button>
-        <button type="button" id="login-reset">비밀번호 찾기</button>
-      </div>
+      <p style="font-size:12px">처음이면 Google 계정으로 바로 가입됩니다. 이메일 주소와 이름만 로그인 표시와 즐겨찾기 저장에 씁니다.</p>
     </form>
   </dialog>
 
@@ -1438,7 +1422,7 @@
 
   // ── 계정 · 즐겨찾기 (Firebase) ─────────────────────────
   // Firebase 는 아래 <script type="module"> 이 불러와 window.BIFB 로 넘겨준다. 로그인 상태는 'bi-auth' 이벤트로 온다.
-  const A = { user: null, favs: [], loaded: false, pending: null, signup: false };
+  const A = { user: null, favs: [], loaded: false, pending: null };
   const isFav = (b) => A.favs.includes(b);
   const fb = () => window.BIFB;
   function paintAcct() {
@@ -1465,30 +1449,16 @@
   }
   $('d-fav').addEventListener('click', () => toggleFav(current().brand));
 
-  const AUTH_ERR = {
-    'auth/invalid-email': '이메일 형식이 올바르지 않습니다.', 'auth/missing-password': '비밀번호를 입력해 주세요.',
-    'auth/weak-password': '비밀번호는 6자 이상이어야 합니다.', 'auth/email-already-in-use': '이미 가입된 이메일입니다. 로그인해 주세요.',
-    'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않습니다.', 'auth/wrong-password': '이메일 또는 비밀번호가 맞지 않습니다.',
-    'auth/user-not-found': '가입되지 않은 이메일입니다.', 'auth/too-many-requests': '시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.',
+  const AUTH_ERR = { 'auth/too-many-requests': '시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.',
     'auth/popup-closed-by-user': '로그인 창이 닫혔습니다.', 'auth/cancelled-popup-request': '로그인 창이 닫혔습니다.',
     'auth/popup-blocked': '팝업이 막혔습니다. 브라우저에서 이 사이트의 팝업을 허용해 주세요.',
-    'auth/operation-not-allowed': '이 로그인 방식이 아직 켜져 있지 않습니다 (Firebase 콘솔 → Authentication → 로그인 방법).',
+    'auth/operation-not-allowed': 'Google 로그인이 꺼져 있습니다 (Firebase 콘솔 → Authentication → 로그인 방법).',
     'auth/unauthorized-domain': '이 주소가 Firebase 승인된 도메인에 없습니다 (Authentication → 설정 → 승인된 도메인).',
     'auth/network-request-failed': '네트워크 오류입니다. 연결을 확인해 주세요.',
   };
   const authMsg = (e) => AUTH_ERR[e && e.code] || ('로그인하지 못했습니다. ' + ((e && (e.code || e.message)) || ''));
-  function setMode(signup) {
-    A.signup = signup;
-    $('login-title').textContent = signup ? '회원가입' : '로그인';
-    $('login-submit').textContent = signup ? '이메일로 가입하기' : '이메일로 로그인';
-    $('login-mode').textContent = signup ? '이미 계정이 있나요? 로그인' : '처음이신가요? 회원가입';
-    $('login-pw2-wrap').hidden = !signup;
-    $('login-reset').hidden = signup;
-    $('login-pw').autocomplete = signup ? 'new-password' : 'current-password';
-    $('login-err').textContent = ''; $('login-err').className = 'err';
-  }
   function openLogin(why) {
-    setMode(false);
+    $('login-err').textContent = ''; $('login-err').className = 'err';
     $('login-why').textContent = why || '즐겨찾기와 마이페이지는 로그인한 뒤 쓸 수 있습니다. 보는 것은 로그인 없이도 됩니다.';
     if (!fb()) { $('login-err').textContent = window.BIFB_ERR ? '로그인 기능을 불러오지 못했습니다. 새로고침해 주세요.' : '로그인 기능을 불러오는 중입니다…'; }
     const d = $('login-dlg');
@@ -1497,31 +1467,13 @@
   const closeLogin = () => { const d = $('login-dlg'); if (d.close) d.close(); else d.removeAttribute('open'); };
   $('login-x').addEventListener('click', closeLogin);
   $('login-dlg').addEventListener('click', (e) => { if (e.target === $('login-dlg')) closeLogin(); });
-  $('login-mode').addEventListener('click', () => setMode(!A.signup));
-  const busy = (on) => ['login-google', 'login-submit'].forEach((id) => { $(id).disabled = on; });
+  const busy = (on) => { $('login-google').disabled = on; };
   $('login-google').addEventListener('click', async () => {
     if (!fb()) return;
     busy(true); $('login-err').textContent = '';
     try { await fb().google(); } catch (e) { $('login-err').textContent = authMsg(e); } finally { busy(false); }
   });
-  $('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!fb()) return;
-    const em = $('login-email').value.trim(), pw = $('login-pw').value;
-    $('login-err').className = 'err';
-    if (!em || !pw) { $('login-err').textContent = '이메일과 비밀번호를 입력해 주세요.'; return; }
-    if (A.signup && pw !== $('login-pw2').value) { $('login-err').textContent = '비밀번호 확인이 같지 않습니다.'; return; }
-    busy(true); $('login-err').textContent = '';
-    try { await (A.signup ? fb().emailUp(em, pw) : fb().emailIn(em, pw)); }
-    catch (er) { $('login-err').textContent = authMsg(er); } finally { busy(false); }
-  });
-  $('login-reset').addEventListener('click', async () => {
-    const em = $('login-email').value.trim();
-    if (!em) { $('login-err').textContent = '비밀번호를 찾을 이메일을 먼저 입력해 주세요.'; return; }
-    if (!fb()) return;
-    try { await fb().reset(em); $('login-err').className = 'ok'; $('login-err').textContent = em + ' 로 비밀번호 재설정 메일을 보냈습니다.'; }
-    catch (er) { $('login-err').className = 'err'; $('login-err').textContent = authMsg(er); }
-  });
+  $('login-form').addEventListener('submit', (e) => e.preventDefault());
   window.addEventListener('bi-auth', async (ev) => {
     A.user = ev.detail; A.favs = []; A.loaded = false;
     paintAcct();
@@ -1688,9 +1640,6 @@
     auth.languageCode = 'ko';
     window.BIFB = {
       google: () => Au.signInWithPopup(auth, new Au.GoogleAuthProvider()),
-      emailIn: (e, p) => Au.signInWithEmailAndPassword(auth, e, p),
-      emailUp: (e, p) => Au.createUserWithEmailAndPassword(auth, e, p),
-      reset: (e) => Au.sendPasswordResetEmail(auth, e),
       out: () => Au.signOut(auth),
       loadFavs: async (uid) => { const s = await Fs.getDoc(Fs.doc(db, 'users', uid)); const f = s.exists() ? s.data().favorites : null; return Array.isArray(f) ? f.filter((x) => typeof x === 'string') : []; },
       saveFavs: (uid, list) => Fs.setDoc(Fs.doc(db, 'users', uid), { favorites: list, updatedAt: Fs.serverTimestamp() }, { merge: true }),
