@@ -132,6 +132,9 @@
   table.ot td.sn { text-align: left; color: var(--muted); white-space: normal; min-width: 140px; font-size: 12px; }
   .ocats { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px 28px; }
   .ocats h3 { margin: 0 0 6px; font-size: 13px; } .ocats p { margin: 0; font-size: 12.5px; color: #444; line-height: 1.7; }
+  .oq { font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid #d5d5d5; border-radius: 0; width: 260px; max-width: 100%; }
+  .obtn em { font-style: normal; font-size: 11px; color: var(--accent); font-weight: 700; }
+  .obtn[aria-pressed="true"] em { color: #fff; }
   .ochips { display: flex; flex-wrap: wrap; gap: 6px; }
   .ochip { font: inherit; font-size: 12px; border: 1px solid #d5d5d5; background: #fff; padding: 6px 10px; cursor: pointer; border-radius: 0; color: var(--fg); }
   .ochip:hover { border-color: var(--ink); } .ochip small { color: var(--muted); margin-left: 4px; }
@@ -273,7 +276,7 @@
       <a href="#m-rank">현재 랭킹</a><a href="#m-arc">월간 랭킹 추이</a><a href="#m-demo">성별·연령별 상위 브랜드</a>
     </nav>
     <nav class="anchors" id="anchors-o" aria-label="아울렛 섹션" hidden>
-      <a href="#o-pick">아울렛 고르기</a><a href="#o-brands">입점 브랜드</a><a href="#o-others">기타 매장</a>
+      <a href="#o-pick">아울렛 선택</a><a href="#o-brands">입점 브랜드</a><a href="#o-others">기타 매장</a>
     </nav>
     <nav class="anchors" id="anchors-my" aria-label="마이페이지 섹션" hidden>
       <a href="#my-rank">즐겨찾기 랭킹</a><a href="#my-compare">인기 비교</a><a href="#my-cards">브랜드별 정보</a><a href="#my-deals">할인 중인 인기 상품</a><a href="#my-alt">비슷한 브랜드</a>
@@ -561,15 +564,19 @@
   <div class="panel" id="panel-outlet" role="tabpanel" aria-labelledby="tab-outlet" hidden>
     <header>
       <p class="eyebrow">OUTLET · 서울·경기</p>
-      <h1>아울렛에 어떤 브랜드가 있나</h1>
+      <h1>서울/경기 아울렛</h1>
       <p class="lede" id="o-lede"></p>
       <p class="meta" id="o-meta"></p>
     </header>
     <section class="card" id="o-pick">
       <div class="head">
-        <div><h2>아울렛 고르기</h2><p class="sub">괄호 안 숫자는 입점 매장 중 이 사이트의 브랜드 목록과 이어진 수입니다.</p></div>
-        <div class="seg" role="group" aria-label="회사" id="o-company"></div>
+        <div><h2>아울렛 선택</h2><p class="sub">괄호 안 숫자는 입점 매장 중 이 사이트의 브랜드 목록과 이어진 수입니다.</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input id="o-q" class="oq" type="search" placeholder="브랜드로 아울렛 찾기 (예: 나이키)" autocomplete="off" aria-label="브랜드로 아울렛 찾기">
+          <div class="seg" role="group" aria-label="회사" id="o-company"></div>
+        </div>
       </div>
+      <p class="note" id="o-qnote"></p>
       <div id="o-grid" class="ogrid"></div>
     </section>
     <section class="card" id="o-brands">
@@ -744,6 +751,9 @@
     goBrand(hit.brand);
   });
 
+  // 다른 탭(무신사·아울렛)에서 브랜드를 누르면 새 탭에서 브랜드 상세를 연다
+  const brandHref = (name) => '#brand=' + encodeURIComponent(name);
+  const brandLink = (name, label, style) => h('a', { class: 'link', href: brandHref(name), target: '_blank', rel: 'noopener', style }, label || name);
   function goBrand(name) { if ($('panel-brands').hidden) { S.brand = name; showTab('brands', true); } selectBrand(name, true); }
   function selectBrand(name, scroll) {
     S.brand = name;
@@ -1406,7 +1416,7 @@
       out.push(h('tr', null,
         h('td', { class: 'num' }, h('span', { class: 'rank' }, r.rank)),
         h('td', null, r.brand && byName.has(r.brand)
-          ? h('button', { type: 'button', class: 'link', onclick: () => { showTab('brands', true); selectBrand(r.brand, true); } }, r.name)
+          ? brandLink(r.brand, r.name)
           : h('span', null, r.name)),
         h('td', null, catOfRow(r) ? catChip(catOfRow(r)) : h('span', { class: 'n' }, '관심 브랜드 아님')),
         h('td', { class: 'n' }, [inf.country, inf.since].filter(Boolean).join(' · ') || '—'),
@@ -1509,7 +1519,7 @@
       const ch = !b.prev && b.recent ? h('span', { class: 'up' }, '신규') : !b.recent && b.prev ? h('span', { class: 'down' }, '이탈') : !d ? h('span', { class: 'n' }, '–') : h('span', { class: d > 0 ? 'up' : 'down' }, (d > 0 ? '▲' : '▼') + Math.abs(d));
       const m = mine(b.k);
       return h('tr', null, h('td', { class: 'num' }, i + 1),
-        h('td', null, m && byName.has(m) ? h('button', { type: 'button', class: 'link', onclick: () => { showTab('brands', true); selectBrand(m, true); } }, nm(b.k)) : nm(b.k)),
+        h('td', null, m && byName.has(m) ? brandLink(m, nm(b.k)) : nm(b.k)),
         h('td', { class: 'num' }, `${b.months} / ${n}`), h('td', { class: 'num' }, b.best + '위'), h('td', { class: 'num' }, fmt(b.total)),
         h('td', { class: 'num' }, fmt(b.recent)), h('td', { class: 'num' }, fmt(b.prev)), h('td', { class: 'num' }, ch));
     }));
@@ -1721,7 +1731,7 @@
 
   // ── 아울렛 ───────────────────────────────────────────
   const OUT = D.outlets;
-  const OS = { id: null, company: '', sort: 'vol', cat: '' };
+  const OS = { id: null, company: '', sort: 'vol', cat: '', q: '' };
   const outletOf = new Map();          // 브랜드 → [{o, names}]
   if (OUT) OUT.outlets.forEach((o) => {
     const per = new Map();
@@ -1759,14 +1769,27 @@
     if (!OS.id || !all.some((o) => o.id === OS.id)) OS.id = all[0].id;
     const comps = ['', ...new Set(all.map((o) => o.company))];
     $('o-company').replaceChildren(...comps.map((c) => h('button', { type: 'button', 'aria-pressed': String(OS.company === c), onclick: () => { OS.company = c; renderOutlet(); } }, c || '전체')));
+    const qi = $('o-q');
+    if (!qi.dataset.on) { qi.dataset.on = '1'; qi.addEventListener('input', () => { OS.q = qi.value; renderOutlet(); }); }
+    const nq = OS.q.replace(/\s/g, '').toLowerCase();
+    const norm = (x) => x.replace(/\s/g, '').toLowerCase();
+    // 검색어가 있으면: 매장 이름이나 짝지어진 브랜드 이름에 검색어가 들어간 매장
+    const hitsOf = (o) => (nq ? o.stores.filter(([n, , bs]) => norm(n).includes(nq) || bs.some((b) => norm(b).includes(nq))).map(([n]) => n) : []);
     const grid = $('o-grid');
     grid.replaceChildren();
-    const shown = all.filter((o) => !OS.company || o.company === OS.company);
+    let shown = all.filter((o) => !OS.company || o.company === OS.company);
+    const hits = new Map(shown.map((o) => [o.id, hitsOf(o)]));
+    if (nq) {
+      shown = shown.filter((o) => hits.get(o.id).length);
+      if (shown.length && !shown.some((o) => o.id === OS.id)) OS.id = shown[0].id;
+    }
+    $('o-qnote').textContent = nq ? (shown.length ? `'${OS.q.trim()}' 매장이 있는 아울렛 ${shown.length}곳${OS.company ? ` (${OS.company})` : ''}. 빨간 글씨가 그 아울렛의 매장 이름입니다.` : `'${OS.q.trim()}' 매장이 있는 아울렛을 찾지 못했습니다.`) : '';
     [['프리미엄', '교외 프리미엄 아울렛'], ['도심', '도심형 아울렛'], ['쇼핑몰', '아울렛관이 있는 쇼핑몰']].forEach(([k, t]) => {
       const l = shown.filter((o) => o.kind === k);
       if (!l.length) return;
       grid.append(h('h3', null, t), ...l.map((o) => h('button', { type: 'button', class: 'obtn', 'aria-pressed': String(o.id === OS.id), onclick: () => { OS.id = o.id; OS.cat = ''; renderOutlet(); const t = $('o-brands'); if (t.getBoundingClientRect().top > innerHeight * 0.6) t.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); } },
-        h('b', null, o.short.replace(/^\S+ /, '')), h('small', null, `${o.name.split(' ')[0]} · ${o.region} · ${o.stores.length}개 (${o.brandMap.size})`))));
+        h('b', null, o.short.replace(/^\S+ /, '')), h('small', null, `${o.name.split(' ')[0]} · ${o.region} · ${o.stores.length}개 (${o.brandMap.size})`),
+        nq ? h('em', null, [...new Set(hits.get(o.id))].join(', ')) : null)));
     });
     const o = all.find((x) => x.id === OS.id);
     $('o-title').textContent = o.name;
@@ -1798,7 +1821,7 @@
       h('tbody', null, rows.length ? rows.map((r, i) => {
         const others = (outletOf.get(r.b.brand) || []).filter((x) => x.o.id !== o.id).length;
         return h('tr', null, h('td', { class: 'rk' }, i + 1),
-          h('td', { style: 'text-align:left' }, h('button', { type: 'button', class: 'link', onclick: () => goBrand(r.b.brand) }, r.b.brand)),
+          h('td', { style: 'text-align:left' }, brandLink(r.b.brand)),
           h('td', { style: 'text-align:left;color:var(--muted)' }, r.b.category),
           h('td', { class: 'sn' }, r.names.join(', ')),
           h('td', null, counted(r.b) ? bv(r.b) : '—'), chTd(r.ch), incTd(r.inc),
@@ -1812,8 +1835,12 @@
   }
 
   renderHeader();
-  const start = /^#m(usinsa|-)/.test(location.hash) ? 'musinsa' : /^#my/.test(location.hash) ? 'my' : /^#o(utlet|-)/.test(location.hash) ? 'outlet' : 'brands';
+  const hb = /^#brand=(.+)$/.exec(location.hash);
+  const hbName = hb ? decodeURIComponent(hb[1]) : null;
+  if (hbName && byName.has(hbName)) S.brand = hbName;
+  const start = hbName ? 'brands' : /^#m(usinsa|-)/.test(location.hash) ? 'musinsa' : /^#my/.test(location.hash) ? 'my' : /^#o(utlet|-)/.test(location.hash) ? 'outlet' : 'brands';
   showTab(start, false);
+  if (hbName && byName.has(hbName)) { history.replaceState(null, '', '#detail'); [0, 300, 900].forEach((t) => setTimeout(() => $('detail').scrollIntoView({ block: 'start' }), t)); }
   let rt;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => showTab(curTab(), false), 150); });
 })();
